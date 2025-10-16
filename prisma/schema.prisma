@@ -1,0 +1,119 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Master Material dan Jasa
+model MaterialJasa {
+  id          String   @id @default(cuid())
+  nama        String
+  jenis       Jenis    // MATERIAL atau JASA
+  satuan      String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  dkmjItems   DKMJItem[]
+}
+
+// Master Vendor
+model Vendor {
+  id          String   @id @default(cuid())
+  nama        String
+  alamat      String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Master Customer
+model Customer {
+  id            String         @id @default(cuid())
+  nama          String
+  groupCustomer GroupCustomer
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  projects      Project[]
+}
+
+// Master Project
+model Project {
+  id          String        @id @default(cuid())
+  nama        String
+  customerId  String
+  nilaiProject Float
+  status      StatusProject
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  customer    Customer      @relation(fields: [customerId], references: [id])
+  workOrder   WorkOrder?
+}
+
+// WorkOrder
+model WorkOrder {
+  id          String   @id @default(cuid())
+  projectId   String   @unique
+  kebutuhan   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  project     Project  @relation(fields: [projectId], references: [id])
+  dkmjs       DKMJ[]
+}
+
+// DKMJ - Daftar Kebutuhan Material Jasa
+model DKMJ {
+  id          String     @id @default(cuid())
+  workOrderId String
+  tanggal     DateTime
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  workOrder   WorkOrder   @relation(fields: [workOrderId], references: [id])
+  items       DKMJItem[]
+}
+
+// DKMJ Items
+model DKMJItem {
+  id           String      @id @default(cuid())
+  dkmjId       String
+  materialId   String
+  qty          Float
+  keterangan   String?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  dkmj         DKMJ        @relation(fields: [dkmjId], references: [id])
+  material     MaterialJasa @relation(fields: [materialId], references: [id])
+}
+
+enum Jenis {
+  MATERIAL
+  JASA
+}
+
+enum GroupCustomer {
+  IP
+  NP
+  HOLDING
+  AP
+  NON_GROUP
+}
+
+enum StatusProject {
+  NOT_STARTED
+  ON_PROGRESS
+  BAPP
+}
